@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#c8eef0" />
+  <title>Доведи жабку до кексика</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      min-height: 100%;
+      background: #c8eef0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      overflow-x: hidden;
+      overflow-y: auto;
+      background: linear-gradient(#dff7f4, #bdebef);
+    }
+
+    .page {
+      min-height: 100dvh;
+      width: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    }
+
+    .game-page {
+      justify-content: center;
+    }
+
+    .stage {
+      width: min(100vw, 430px);
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 8px;
+      position: relative;
+    }
+
+    #slide {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: 18px;
+      filter: drop-shadow(0 8px 22px rgba(43, 90, 91, 0.18));
+      -webkit-user-drag: none;
+    }
+
+    .controls {
+      width: min(100vw, 430px);
+      padding: 0 22px;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      z-index: 10;
+    }
+
+    .game-controls {
+      position: absolute;
+      left: 50%;
+      bottom: calc(28px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+    }
+
+    .game-controls button {
+      height: 48px;
+      background: rgba(255, 255, 255, 0.88);
+    }
+
+    button, .jump-link {
+      width: min(39vw, 165px);
+      height: 52px;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #315c3b;
+      font-size: 20px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(49, 92, 59, 0.18);
+      -webkit-tap-highlight-color: transparent;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    button:active, .jump-link:active { transform: translateY(1px) scale(0.99); }
+    button:disabled { opacity: 0.42; }
+
+    .jump-link {
+      position: absolute;
+      top: calc(12px + env(safe-area-inset-top));
+      right: 12px;
+      width: auto;
+      height: 38px;
+      padding: 0 14px;
+      font-size: 15px;
+      color: #3b6a59;
+      z-index: 20;
+    }
+
+    .cards-page {
+      justify-content: center;
+      gap: 14px;
+      padding: calc(14px + env(safe-area-inset-top)) 10px calc(14px + env(safe-area-inset-bottom));
+      background: linear-gradient(#eef8e8, #d7f1eb);
+    }
+
+    .deck {
+      width: min(100%, 430px);
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .deck h2 {
+      margin: 0;
+      font-size: 16px;
+      line-height: 1;
+      color: rgba(49, 92, 59, 0.82);
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+
+    .card-frame {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      position: relative;
+      background: transparent;
+      filter: drop-shadow(0 7px 18px rgba(43, 90, 91, 0.13));
+    }
+
+    .card-frame img {
+      width: 100%;
+      max-height: 43dvh;
+      display: block;
+      object-fit: contain;
+      -webkit-user-drag: none;
+    }
+
+    .deck-controls {
+      position: absolute;
+      left: 50%;
+      bottom: 7.2%;
+      transform: translateX(-50%);
+      padding: 0 24px;
+      gap: 0;
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .deck-controls button {
+      height: clamp(30px, 4.5dvh, 42px);
+      font-size: clamp(13px, 3.4vw, 16px);
+      width: min(30vw, 124px);
+      color: #4e7353;
+      background: rgba(255, 255, 255, 0.86);
+      box-shadow: 0 4px 12px rgba(49, 92, 59, 0.14);
+    }
+
+    .counter {
+      position: absolute;
+      left: 50%;
+      bottom: 9.2%;
+      transform: translateX(-50%);
+      margin: 0;
+      font-size: clamp(11px, 2.8vw, 13px);
+      color: rgba(49, 92, 59, 0.68);
+      font-weight: 800;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    .back-to-game {
+      top: auto;
+      right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom));
+      height: 34px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="page cards-page" id="intro">
+      <div class="deck" style="width:min(100%,430px)">
+        <div class="card-frame">
+          <img src="assets/instruction.png" alt="Правила игры" style="max-height:none;width:100%;display:block;object-fit:contain;" />
+        </div>
+        <a href="#game" class="jump-link" style="position:static;margin-top:10px;">Начать игру 🐸</a>
+      </div>
+    </section>
+
+    <section class="page game-page" id="game">
+      <a class="jump-link" href="#cards">Карточки ↓</a>
+      <div class="stage">
+        <img id="slide" src="assets/slide-01.webp" alt="Игровое поле с жабкой" />
+        <nav class="controls game-controls" aria-label="Управление игрой">
+          <button id="back" type="button">← Назад</button>
+          <button id="next" type="button">Вперёд →</button>
+        </nav>
+      </div>
+    </section>
+
+    <section class="page cards-page" id="cards">
+      <div class="deck" aria-label="Карточки с вопросами">
+        <h2>Карточки с заданиями</h2>
+        <div class="card-frame">
+          <img id="questionCard" src="assets/cards/card-01.webp" alt="Карточка с вопросом" />
+          <p class="counter" id="questionCounter"></p>
+          <nav class="controls deck-controls" aria-label="Листать карточки с заданиями">
+            <button id="questionBack" type="button">← Назад</button>
+            <button id="questionNext" type="button">Вперёд →</button>
+          </nav>
+        </div>
+      </div>
+
+      <div class="deck" aria-label="Спасительные карточки">
+        <h2>Спасительные карточки</h2>
+        <div class="card-frame">
+          <img id="rescueCard" src="assets/cards/card-11.webp" alt="Спасительная карточка" />
+          <p class="counter" id="rescueCounter"></p>
+          <nav class="controls deck-controls" aria-label="Листать спасительные карточки">
+            <button id="rescueBack" type="button">← Назад</button>
+            <button id="rescueNext" type="button">Вперёд →</button>
+          </nav>
+        </div>
+      </div>
+
+      <a class="jump-link back-to-game" href="#game">К полю ↑</a>
+    </section>
+  </main>
+
+  <script>
+    const gameSlides = Array.from({ length: 11 }, (_, i) => `assets/slide-${String(i + 1).padStart(2, '0')}.webp`);
+    const questionCards = Array.from({ length: 10 }, (_, i) => `assets/cards/card-${String(i + 1).padStart(2, '0')}.webp`);
+    const rescueCards = Array.from({ length: 7 }, (_, i) => `assets/cards/card-${String(i + 11).padStart(2, '0')}.webp`);
+
+    function savedNumber(key, fallback) {
+      const raw = localStorage.getItem(key);
+      const value = Number(raw);
+      return Number.isInteger(value) ? value : fallback;
+    }
+
+    let current = Math.min(Math.max(savedNumber('frogCurrentSlide', 0), 0), gameSlides.length - 1);
+    let questionCurrent = Math.min(Math.max(savedNumber('frogQuestionCard', 0), 0), questionCards.length - 1);
+    let rescueCurrent = Math.min(Math.max(savedNumber('frogRescueCard', 0), 0), rescueCards.length - 1);
+
+    const img = document.getElementById('slide');
+    const back = document.getElementById('back');
+    const next = document.getElementById('next');
+
+    const questionImg = document.getElementById('questionCard');
+    const questionBack = document.getElementById('questionBack');
+    const questionNext = document.getElementById('questionNext');
+    const questionCounter = document.getElementById('questionCounter');
+
+    const rescueImg = document.getElementById('rescueCard');
+    const rescueBack = document.getElementById('rescueBack');
+    const rescueNext = document.getElementById('rescueNext');
+    const rescueCounter = document.getElementById('rescueCounter');
+
+    [...gameSlides, ...questionCards, ...rescueCards].forEach(src => {
+      const preload = new Image();
+      preload.src = src;
+    });
+
+    function renderGame() {
+      img.src = gameSlides[current];
+      back.disabled = current === 0;
+      next.disabled = current === gameSlides.length - 1;
+      localStorage.setItem('frogCurrentSlide', String(current));
+    }
+
+    function renderDeck(kind) {
+      if (kind === 'question') {
+        questionImg.src = questionCards[questionCurrent];
+        questionBack.disabled = questionCurrent === 0;
+        questionNext.disabled = questionCurrent === questionCards.length - 1;
+        questionCounter.textContent = `${questionCurrent} / ${questionCards.length - 1}`;
+        localStorage.setItem('frogQuestionCard', String(questionCurrent));
+      }
+
+      if (kind === 'rescue') {
+        rescueImg.src = rescueCards[rescueCurrent];
+        rescueBack.disabled = rescueCurrent === 0;
+        rescueNext.disabled = rescueCurrent === rescueCards.length - 1;
+        rescueCounter.textContent = `${rescueCurrent} / ${rescueCards.length - 1}`;
+        localStorage.setItem('frogRescueCard', String(rescueCurrent));
+      }
+    }
+
+    back.addEventListener('click', () => {
+      if (current > 0) {
+        current -= 1;
+        renderGame();
+      }
+    });
+
+    next.addEventListener('click', () => {
+      if (current < gameSlides.length - 1) {
+        current += 1;
+        renderGame();
+      }
+    });
+
+    questionBack.addEventListener('click', () => {
+      if (questionCurrent > 0) {
+        questionCurrent -= 1;
+        renderDeck('question');
+      }
+    });
+
+    questionNext.addEventListener('click', () => {
+      if (questionCurrent < questionCards.length - 1) {
+        questionCurrent += 1;
+        renderDeck('question');
+      }
+    });
+
+    rescueBack.addEventListener('click', () => {
+      if (rescueCurrent > 0) {
+        rescueCurrent -= 1;
+        renderDeck('rescue');
+      }
+    });
+
+    rescueNext.addEventListener('click', () => {
+      if (rescueCurrent < rescueCards.length - 1) {
+        rescueCurrent += 1;
+        renderDeck('rescue');
+      }
+    });
+
+    window.addEventListener('keydown', (event) => {
+      const onCards = location.hash === '#cards';
+      if (!onCards && event.key === 'ArrowLeft') back.click();
+      if (!onCards && event.key === 'ArrowRight') next.click();
+    });
+
+    renderGame();
+    renderDeck('question');
+    renderDeck('rescue');
+  </script>
+</body>
+</html>
