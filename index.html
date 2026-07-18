@@ -305,7 +305,7 @@
       
           questionImg.src = questionCards[questionCurrent];
           questionCounter.textContent =
-            `${questionCurrent + 1} / ${questionCards.length}`;
+            `${questionCurrent} / ${questionCards.length - 1}`;
         }
       
         questionBack.disabled = questionCurrent === 0;
@@ -349,7 +349,7 @@
     });
     
     questionNext.addEventListener('click', () => {
-      if (questionCurrent < questionCards.length - 1) {
+      if (questionCurrent < questionCards.length) {
         questionCurrent += 1;
         renderDeck('question');
         renderGame();
