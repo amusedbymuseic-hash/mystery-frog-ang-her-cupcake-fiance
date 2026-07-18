@@ -308,6 +308,8 @@
     back.addEventListener('click', () => {
       if (current > 0) {
         current -= 1;
+        questionCurrent = Math.min(current, questionCards.length - 1);
+        renderDeck('question');
         renderGame();
       }
     });
@@ -315,6 +317,8 @@
     next.addEventListener('click', () => {
       if (current < gameSlides.length - 1) {
         current += 1;
+        questionCurrent = Math.min(current, questionCards.length - 1);
+        renderDeck('question');
         renderGame();
       }
     });
