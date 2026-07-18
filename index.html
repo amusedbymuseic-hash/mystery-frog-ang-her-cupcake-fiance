@@ -210,10 +210,10 @@
       <a class="jump-link" href="#cards">Карточки ↓</a>
       <div class="stage">
         <img id="slide" src="assets/slide-01.webp" alt="Игровое поле с жабкой" />
-        <nav class="controls game-controls" aria-label="Управление игрой">
+        <!-- <nav class="controls game-controls" aria-label="Управление игрой">
           <button id="back" type="button">← Назад</button>
           <button id="next" type="button">Вперёд →</button>
-        </nav>
+        </nav> -->
       </div>
     </section>
 
@@ -258,12 +258,12 @@
     }
 
     let current = Math.min(Math.max(savedNumber('frogCurrentSlide', 0), 0), gameSlides.length - 1);
-    let questionCurrent = Math.min(Math.max(savedNumber('frogQuestionCard', 0), 0), questionCards.length - 1);
+    let questionCurrent = Math.min(Math.max(savedNumber('frogQuestionCard', 0), 0), questionCards.length);
     let rescueCurrent = Math.min(Math.max(savedNumber('frogRescueCard', 0), 0), rescueCards.length - 1);
 
     const img = document.getElementById('slide');
-    const back = document.getElementById('back');
-    const next = document.getElementById('next');
+    // const back = document.getElementById('back');
+    // const next = document.getElementById('next');
 
     const questionImg = document.getElementById('questionCard');
     const questionBack = document.getElementById('questionBack');
@@ -280,20 +280,41 @@
       preload.src = src;
     });
 
+    // function renderGame() {
+    //   img.src = gameSlides[current];
+    //   back.disabled = current === 0;
+    //   next.disabled = current === gameSlides.length - 1;
+    //   localStorage.setItem('frogCurrentSlide', String(current));
+    // }
     function renderGame() {
+      current = Math.min(questionCurrent, gameSlides.length - 1);
       img.src = gameSlides[current];
-      back.disabled = current === 0;
-      next.disabled = current === gameSlides.length - 1;
       localStorage.setItem('frogCurrentSlide', String(current));
     }
 
     function renderDeck(kind) {
       if (kind === 'question') {
-        questionImg.src = questionCards[questionCurrent];
+        const questionsFinished = questionCurrent === questionCards.length;
+      
+        if (questionsFinished) {
+          questionImg.style.visibility = 'hidden';
+          questionCounter.style.visibility = 'hidden';
+        } else {
+          questionImg.style.visibility = 'visible';
+          questionCounter.style.visibility = 'visible';
+      
+          questionImg.src = questionCards[questionCurrent];
+          questionCounter.textContent =
+            `${questionCurrent + 1} / ${questionCards.length}`;
+        }
+      
         questionBack.disabled = questionCurrent === 0;
-        questionNext.disabled = questionCurrent === questionCards.length - 1;
-        questionCounter.textContent = `${questionCurrent} / ${questionCards.length - 1}`;
-        localStorage.setItem('frogQuestionCard', String(questionCurrent));
+        questionNext.disabled = questionsFinished;
+      
+        localStorage.setItem(
+          'frogQuestionCard',
+          String(questionCurrent)
+        );
       }
 
       if (kind === 'rescue') {
@@ -305,38 +326,36 @@
       }
     }
 
-    back.addEventListener('click', () => {
-      if (current > 0) {
-        current -= 1;
-        questionCurrent = Math.min(current, questionCards.length - 1);
-        renderDeck('question');
-        renderGame();
-      }
-    });
+    // back.addEventListener('click', () => {
+    //   if (current > 0) {
+    //     current -= 1;
+    //     renderGame();
+    //   }
+    // });
 
-    next.addEventListener('click', () => {
-      if (current < gameSlides.length - 1) {
-        current += 1;
-        questionCurrent = Math.min(current, questionCards.length - 1);
-        renderDeck('question');
-        renderGame();
-      }
-    });
+    // next.addEventListener('click', () => {
+    //   if (current < gameSlides.length - 1) {
+    //     current += 1;
+    //     renderGame();
+    //   }
+    // });
 
     questionBack.addEventListener('click', () => {
       if (questionCurrent > 0) {
         questionCurrent -= 1;
         renderDeck('question');
+        renderGame();
       }
     });
-
+    
     questionNext.addEventListener('click', () => {
       if (questionCurrent < questionCards.length - 1) {
         questionCurrent += 1;
         renderDeck('question');
+        renderGame();
       }
     });
-
+    
     rescueBack.addEventListener('click', () => {
       if (rescueCurrent > 0) {
         rescueCurrent -= 1;
@@ -351,11 +370,13 @@
       }
     });
 
-    window.addEventListener('keydown', (event) => {
-      const onCards = location.hash === '#cards';
-      if (!onCards && event.key === 'ArrowLeft') back.click();
-      if (!onCards && event.key === 'ArrowRight') next.click();
-    });
+    // window.addEventListener('keydown', (event) => {
+    //   const onCards = location.hash === '#cards';
+    //   if (!onCards && event.key === 'ArrowLeft') back.click();
+    //   if (!onCards && event.key === 'ArrowRight') next.click();
+    // });
+
+    current = questionCurrent;
 
     renderGame();
     renderDeck('question');
